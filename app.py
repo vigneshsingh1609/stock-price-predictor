@@ -2,25 +2,43 @@
 Step 3: Simple web app to show predictions.
 
 Run with: streamlit run app.py
+
+This app auto-generates data.csv and trains models on first run if they're
+missing (e.g. on a fresh Streamlit Cloud deployment where only the .py files
+exist, not the locally-generated data/model files).
 """
 
+import os
 import streamlit as st
 import pandas as pd
 import joblib
 import matplotlib.pyplot as plt
-from train_model import load_data, add_features
+from generate_data import fetch_real_data
+from train_model import load_data, add_features, train
 
 st.set_page_config(page_title="Stock Price Predictor", layout="centered")
 
 st.title("📈 Stock Next-Day Price Predictor")
 st.caption("A learning project — NOT financial advice. Predicts next day's closing price and direction using historical patterns.")
 
+DEFAULT_TICKER = "RELIANCE.NS"
+
+# --- First-run setup: fetch data + train models if not already present ---
+if not os.path.exists("data.csv"):
+    with st.spinner(f"First-time setup: downloading {DEFAULT_TICKER} data..."):
+        df = fetch_real_data(DEFAULT_TICKER)
+        df.to_csv("data.csv", index=False)
+
+if not (os.path.exists("stock_model.pkl") and os.path.exists("direction_model.pkl")):
+    with st.spinner("First-time setup: training models (takes ~30 seconds)..."):
+        train()
+
 try:
     reg_model = joblib.load("stock_model.pkl")
     clf_model = joblib.load("direction_model.pkl")
     feature_cols = joblib.load("feature_cols.pkl")
 except FileNotFoundError:
-    st.error("Model not found. Run `python train_model.py` first.")
+    st.error("Setup failed. Try refreshing the page.")
     st.stop()
 
 df = load_data()
@@ -71,4 +89,3 @@ with st.expander("📊 Model Evaluation Notes (read this before showing anyone y
         "- Run `python train_model.py` in your terminal to see both baselines "
         "printed alongside the model's actual performance."
     )
-
