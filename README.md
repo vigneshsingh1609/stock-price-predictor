@@ -1,5 +1,5 @@
 # 📈 Stock Next-Day Price Predictor
-
+**🔗 Live Demo:** [Try the app here](https://stock-price-predictor-wayiyongtncrxpqkvpqlqg.streamlit.app)
 A beginner-friendly, end-to-end machine learning project that predicts:
 1. The next day's closing price (regression)
 2. Whether the price will go UP or DOWN tomorrow (classification)
